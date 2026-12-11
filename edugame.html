@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vědomostní Výzva – Edukační hra</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Nunito & Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+
+        body {
+
+            font-family: 'Inter', sans-serif;
+
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 50%, #fae8ff 100%);
+
+            min-height: 100vh;
+
+            -webkit-tap-highlight-color: transparent;
+
+        }
+
+        h1, h2, h3, .font-display {
+
+            font-family: 'Nunito', sans-serif;
+
+        }
+
+        @keyframes popIn {
+
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+
+        }
+
+        @keyframes shake {
+
+            0%, 100% { transform: translateX(0); }
+
+            20%, 60% { transform: translateX(-6px); }
+
+            40%, 80% { transform: translateX(6px); }
+
+        }
+
+        @keyframes pulseHeart {
+
+            0%, 100% { transform: scale(1); }
+
+            50% { transform: scale(1.2); }
+
+        }
+
+        .animate-pop {
+
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+        }
+
+        .animate-shake {
+
+            animation: shake 0.4s ease-in-out;
+
+        }
+
+        .animate-heart {
+
+            animation: pulseHeart 0.4s ease-in-out;
+
+        }
+
+        .option-btn {
+
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+        }
+
+        .option-btn:active:not(:disabled) {
+
+            transform: scale(0.98);
+
+        }
+</style>
+</head>
+<body class="text-slate-800 flex items-center justify-center p-3 sm:p-6">
+<!-- Hlavní kontejner aplikace -->
+<main class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/60 overflow-hidden relative">
+<!-- Horní lišta se zvukem (viditelná vždy) -->
+<div class="absolute top-4 right-4 z-20">
+<button id="soundToggleBtn" onclick="toggleSound()" title="Zapnout/Vypnout zvuk"
+
+                class="w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shadow-sm text-xl cursor-pointer">
+
+                🔊
+</button>
+</div>
+<!-- ========================================== -->
+<!-- 1. ÚVODNÍ OBRAZOVKA (MENU)                 -->
+<!-- ========================================== -->
+<section id="startScreen" class="p-6 sm:p-10 animate-pop">
+<div class="text-center mb-8">
+<div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-3xl shadow-lg mb-4">
+
+                    🧠
+</div>
+<h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
+
+                    Vědomostní Výzva
+</h1>
+<p class="text-slate-500 text-sm sm:text-base">
+
+                    Otestuj své znalosti, sbírej body a překonej svůj rekord!
+</p>
+<!-- Nejlepší skóre -->
+<div class="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold">
+<span>🏆 Nejlepší skóre:</span>
+<span id="menuHighScore" class="font-bold text-amber-600">0</span>
+</div>
+</div>
+<!-- Výběr kategorie -->
+<div class="mb-6">
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+
+                    1. Vyber kategorii
+</label>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="categoryGrid">
+<button type="button" onclick="selectCategory('mix')" data-cat="mix"
+
+                        class="cat-btn p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all cursor-pointer">
+<span class="text-2xl">🎲</span>
+<span>Mix všeho</span>
+</button>
+<button type="button" onclick="selectCategory('math')" data-cat="math"
+
+                        class="cat-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all cursor-pointer">
+<span class="text-2xl">🧮</span>
+<span>Matematika</span>
+</button>
+<button type="button" onclick="selectCategory('geo')" data-cat="geo"
+
+                        class="cat-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all cursor-pointer">
+<span class="text-2xl">🌍</span>
+<span>Zeměpis</span>
+</button>
+<button type="button" onclick="selectCategory('science')" data-cat="science"
+
+                        class="cat-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all cursor-pointer">
+<span class="text-2xl">🔬</span>
+<span>Přírodověda</span>
+</button>
+<button type="button" onclick="selectCategory('history')" data-cat="history"
+
+                        class="cat-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all col-span-2 sm:col-span-1 cursor-pointer">
+<span class="text-2xl">🏛️</span>
+<span>Historie</span>
+</button>
+</div>
+</div>
+<!-- Výběr obtížnosti -->
+<div class="mb-8">
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+
+                    2. Vyber obtížnost
+</label>
+<div class="grid grid-cols-3 gap-2.5" id="difficultyGrid">
+<button type="button" onclick="selectDifficulty('easy')" data-diff="easy"
+
+                        class="diff-btn py-3 px-2 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold text-sm transition-all cursor-pointer">
+
+                        🌱 Lehká
+</button>
+<button type="button" onclick="selectDifficulty('medium')" data-diff="medium"
+
+                        class="diff-btn py-3 px-2 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-300 text-slate-700 font-bold text-sm transition-all cursor-pointer">
+
+                        ⚡ Střední
+</button>
+<button type="button" onclick="selectDifficulty('hard')" data-diff="hard"
+
+                        class="diff-btn py-3 px-2 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-300 text-slate-700 font-bold text-sm transition-all cursor-pointer">
+
+                        🔥 Těžká
+</button>
+</div>
+</div>
+<!-- Tlačítko Start -->
+<button onclick="startGame()"
+
+                class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-display font-extrabold text-lg shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+
+                Spustit hru 🚀
+</button>
+</section>
+<!-- ========================================== -->
+<!-- 2. HERNÍ OBRAZOVKA                         -->
+<!-- ========================================== -->
+<section id="gameScreen" class="hidden p-5 sm:p-8">
+<!-- Horní stavový řádek -->
+<div class="flex flex-wrap items-center justify-between gap-3 pr-12 mb-5">
+<!-- Životy -->
+<div id="livesContainer" class="flex items-center gap-1 text-xl" title="Zbývající životy">
+<span>❤️</span><span>❤️</span><span>❤️</span>
+</div>
+<!-- Skóre a Streak -->
+<div class="flex items-center gap-2.5">
+<div id="streakBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
+
+                        🔥 <span id="streakCount">0</span>x
+</div>
+<div class="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-sm">
+
+                        Skóre: <span id="scoreDisplay">0</span>
+</div>
+</div>
+</div>
+<!-- Postupový pruh (Progress bar) -->
+<div class="mb-5">
+<div class="flex justify-between text-xs font-semibold text-slate-400 mb-1.5">
+<span>Otázka <span id="currentQNum">1</span> z <span id="totalQNum">10</span></span>
+<span id="categoryBadge" class="text-indigo-600 font-bold">Kategorie</span>
+</div>
+<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+<div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+</div>
+</div>
+<!-- Časovač -->
+<div class="mb-6">
+<div class="flex items-center justify-between text-xs font-bold mb-1">
+<span class="text-slate-400">Zbývající čas</span>
+<span id="timerText" class="text-indigo-600">15 s</span>
+</div>
+<div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+<div id="timerBar" class="h-full bg-emerald-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
+</div>
+</div>
+<!-- Karta s otázkou -->
+<div id="questionCard" class="mb-6">
+<h2 id="questionText" class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 leading-snug mb-6">
+
+                    Načítám otázku...
+</h2>
+<!-- Možnosti odpovědí -->
+<div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<!-- Generováno dynamicky -->
+</div>
+</div>
+<!-- Zpětná vazba a vysvětlení (zobrazí se po odpovědi) -->
+<div id="feedbackBox" class="hidden rounded-2xl p-4 mb-4 border animate-pop">
+<div class="flex items-start gap-3">
+<span id="feedbackIcon" class="text-2xl leading-none">✅</span>
+<div class="flex-1">
+<h3 id="feedbackTitle" class="font-bold text-base mb-1">Správně!</h3>
+<p id="feedbackExplanation" class="text-sm opacity-90 leading-relaxed"></p>
+</div>
+</div>
+<button id="nextQuestionBtn" onclick="nextQuestion()"
+
+                    class="mt-4 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors cursor-pointer">
+
+                    Další otázka →
+</button>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 3. ZÁVĚREČNÁ OBRAZOVKA                     -->
+<!-- ========================================== -->
+<section id="endScreen" class="hidden p-6 sm:p-10 text-center animate-pop">
+<div id="endEmoji" class="text-6xl mb-4">🏆</div>
+<h2 id="endTitle" class="text-3xl font-display font-black text-slate-900 mb-2">
+
+                Skvělý výkon!
+</h2>
+<p id="endSubtitle" class="text-slate-500 text-sm sm:text-base mb-6">
+
+                Dokončil jsi vědomostní výzvu.
+</p>
+<!-- Odznak nového rekordu -->
+<div id="newRecordBadge" class="hidden mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-sm shadow-md">
+
+                🎉 Nový osobní rekord!
+</div>
+<!-- Statistiky -->
+<div class="grid grid-cols-3 gap-3 mb-8">
+<div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+<div class="text-xs font-bold text-indigo-400 uppercase mb-1">Skóre</div>
+<div id="finalScore" class="text-2xl font-black text-indigo-700">0</div>
+</div>
+<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+<div class="text-xs font-bold text-emerald-500 uppercase mb-1">Úspěšnost</div>
+<div id="finalAccuracy" class="text-2xl font-black text-emerald-700">0%</div>
+</div>
+<div class="p-4 rounded-2xl bg-orange-50 border border-orange-100">
+<div class="text-xs font-bold text-orange-400 uppercase mb-1">Max série</div>
+<div id="finalStreak" class="text-2xl font-black text-orange-700">0</div>
+</div>
+</div>
+<!-- Akční tlačítka -->
+<div class="flex flex-col sm:flex-row gap-3">
+<button onclick="startGame()"
+
+                    class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold shadow-lg shadow-indigo-500/25 transition-all cursor-pointer">
+
+                    Hrát znovu 🔄
+</button>
+<button onclick="showMenu()"
+
+                    class="flex-1 py-3.5 px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-all cursor-pointer">
+
+                    Změnit kategorii ⚙️
+</button>
+</div>
+</section>
+</main>
+<script>
+
+        // ==========================================
+
+        // 1. ZVUKOVÝ SYNTETIZÁTOR (Web Audio API)
+
+        // ==========================================
+
+        let audioCtx = null;
+
+        let soundEnabled = true;
+
+        function initAudio() {
+
+            if (!audioCtx) {
+
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+                audioCtx = new AudioContext();
+
+            }
+
+            if (audioCtx.state === 'suspended') {
+
+                audioCtx.resume();
+
+            }
+
+        }
+
+        function toggleSound() {
+
+            soundEnabled = !soundEnabled;
+
+            document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+
+        }
+
+        function playSound(type) {
+
+            if (!soundEnabled) return;
+
+            try {
+
+                initAudio();
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+
+                    // Příjemný durový akord
+
+                    [523.25, 659.25, 783.99].forEach((freq, i) => {
+
+                        const osc = audioCtx.createOscillator();
+
+                        const gain = audioCtx.createGain();
+
+                        osc.type = 'sine';
+
+                        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+
+                        gain.gain.setValueAtTime(0.12, now + i * 0.06);
+
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+
+                        osc.connect(gain);
+
+                        gain.connect(audioCtx.destination);
+
+                        osc.start(now + i * 0.06);
+
+                        osc.stop(now + i * 0.06 + 0.25);
+
+                    });
+
+                } else if (type === 'wrong') {
+
+                    // Jemný nízký tón
+
+                    const osc = audioCtx.createOscillator();
+
+                    const gain = audioCtx.createGain();
+
+                    osc.type = 'triangle';
+
+                    osc.frequency.setValueAtTime(220, now);
+
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+
+                    gain.gain.setValueAtTime(0.15, now);
+
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+                    osc.connect(gain);
+
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+
+                    osc.stop(now + 0.3);
+
+                } else if (type === 'win') {
+
+                    // Fanfára
+
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+
+                        const osc = audioCtx.createOscillator();
+
+                        const gain = audioCtx.createGain();
+
+                        osc.type = 'sine';
+
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+
+                        gain.gain.setValueAtTime(0.15, now + i * 0.1);
+
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+
+                        osc.connect(gain);
+
+                        gain.connect(audioCtx.destination);
+
+                        osc.start(now + i * 0.1);
+
+                        osc.stop(now + i * 0.1 + 0.4);
+
+                    });
+
+                }
+
+            } catch (e) {
+
+                console.warn('Audio error:', e);
+
+            }
+
+        }
+
+        // ==========================================
+
+        // 2. BANKA OTÁZEK (Zeměpis, Přírodověda, Historie)
+
+        // ==========================================
+
+        const QUESTION_BANK = {
+
+            geo: [
+
+                { q: "Která řeka je nejdelší v České republice?", options: ["Labe", "Vltava", "Morava", "Dyje"], ans: 1, diff: "easy", exp: "Vltava měří 430 km a je nejdelší řekou protékající územím ČR." },
+
+                { q: "Jaké je hlavní město Austrálie?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], ans: 2, diff: "easy", exp: "Hlavním městem Austrálie je Canberra, nikoliv větší Sydney nebo Melbourne." },
+
+                { q: "Který oceán je největší na světě?", options: ["Atlantský", "Indický", "Tichý", "Severní ledový"], ans: 2, diff: "easy", exp: "Tichý oceán (Pacifik) pokrývá téměř třetinu zemského povrchu." },
+
+                { q: "V jakém státě leží slavné starověké město Petra?", options: ["Egypt", "Jordánsko", "Sýrie", "Maroko"], ans: 1, diff: "medium", exp: "Skalní město Petra se nachází v Jordánsku a patří mezi novodobých 7 divů světa." },
+
+                { q: "Která země má nejdelší pobřeží na světě?", options: ["Rusko", "Indonésie", "Kanada", "Austrálie"], ans: 2, diff: "medium", exp: "Díky obrovskému množství ostrovů má Kanada nejdelší pobřeží na světě (přes 202 000 km)." },
+
+                { q: "Které pohoří tvoří přirozenou hranici mezi Evropou a Asií?", options: ["Alpy", "Kavkaz", "Ural", "Karpaty"], ans: 2, diff: "easy", exp: "Pohoří Ural v Rusku je tradiční geografickou hranicí mezi Evropou a Asií." },
+
+                { q: "Jak se jmenuje nejhlubší jezero na světě?", options: ["Titicaca", "Bajkal", "Kaspické moře", "Viktoriino jezero"], ans: 1, diff: "medium", exp: "Jezero Bajkal na Sibiři dosahuje hloubky až 1 642 metrů." },
+
+                { q: "Který africký stát nikdy nebyl kolonizován evropskou mocností (kromě krátké italské okupace)?", options: ["Keňa", "Etiopie", "Nigérie", "Ghana"], ans: 1, diff: "hard", exp: "Etiopie si dokázala udržet nezávislost, zejména díky vítězství nad Itálií v bitvě u Adwy roku 1896." },
+
+                { q: "Které moře má nejvyšší salinitu (slanost) ze všech světových moří?", options: ["Rudé moře", "Mrtvé moře", "Středozemní moře", "Černé moře"], ans: 0, diff: "hard", exp: "Mrtvé moře je ve skutečnosti jezero. Z opravdových moří je nejslanější Rudé moře." }
+
+            ],
+
+            science: [
+
+                { q: "Jakou chemickou značku má zlato?", options: ["Ag", "Fe", "Au", "Cu"], ans: 2, diff: "easy", exp: "Značka Au pochází z latinského názvu pro zlato – Aurum." },
+
+                { q: "Kolik kostí má dospělé lidské tělo?", options: ["156", "206", "256", "306"], ans: 1, diff: "easy", exp: "Dospělý člověk má 206 kostí, zatímco novorozenec jich má kolem 270 (některé později srostou)." },
+
+                { q: "Která planeta Sluneční soustavy je nejblíže Slunci?", options: ["Venuše", "Mars", "Merkur", "Země"], ans: 2, diff: "easy", exp: "Merkur je nejmenší a zároveň nejbližší planeta ke Slunci." },
+
+                { q: "Jaký plyn tvoří největší část zemské atmosféry?", options: ["Kyslík", "Oxid uhličitý", "Dusík", "Argon"], ans: 2, diff: "medium", exp: "Atmosféra Země je tvořena přibližně ze 78 % dusíkem a z 21 % kyslíkem." },
+
+                { q: "Který orgán v lidském těle produkuje inzulín?", options: ["Játra", "Slinivka břišní", "Ledviny", "Slezina"], ans: 1, diff: "medium", exp: "Inzulín, hormon regulující hladinu cukru v krvi, se tvoří ve slinivce břišní (pankreatu)." },
+
+                { q: "Jaká je přibližná rychlost světla ve vakuu?", options: ["300 000 km/s", "150 000 km/s", "30 000 km/s", "1 000 000 km/s"], ans: 0, diff: "medium", exp: "Světlo se ve vakuu šíří rychlostí přibližně 299 792 km/s." },
+
+                { q: "Který prvek je při pokojové teplotě kapalný kov?", options: ["Olovo", "Rtuť", "Galium", "Sodík"], ans: 1, diff: "easy", exp: "Rtuť (Hg) je jediný kov, který je při běžné pokojové teplotě v kapalném skupenství." },
+
+                { q: "Jak se nazývá proces, při kterém rostliny přeměňují světelné záření na chemickou energii?", options: ["Respirace", "Fotosyntéza", "Osmóza", "Transpirace"], ans: 1, diff: "easy", exp: "Fotosyntéza probíhá v chloroplastech za účasti chlorofylu a uvolňuje kyslík." },
+
+                { q: "Která subatomární částice nese záporný elektrický náboj?", options: ["Proton", "Neutron", "Elektron", "Foton"], ans: 2, diff: "hard", exp: "Elektron má záporný náboj, proton kladný a neutron je elektricky neutrální." }
+
+            ],
+
+            history: [
+
+                { q: "V kterém roce byla založena Univerzita Karlova v Praze?", options: ["1348", "1415", "1212", "1620"], ans: 0, diff: "easy", exp: "Karel IV. založil pražskou univerzitu 7. dubna 1348 jako první vysoké učení ve střední Evropě." },
+
+                { q: "Kdo byl prvním prezidentem Československa?", options: ["Edvard Beneš", "Tomáš Garrigue Masaryk", "Milan Rastislav Štefánik", "Václav Havel"], ans: 1, diff: "easy", exp: "T. G. Masaryk byl zvolen prvním prezidentem ČSR v listopadu 1918." },
+
+                { q: "Který starověký div světa stál v Egyptě a dochoval se dodnes?", options: ["Visuté zahrady Semiramidiny", "Cheopsova pyramida", "Alexandrijský maják", "Rhodský kolos"], ans: 1, diff: "easy", exp: "Velká pyramida v Gíze (Cheopsova) je nejstarším a jediným dochovaným divem starověkého světa." },
+
+                { q: "V kterém roce skončila druhá světová válka v Evropě?", options: ["1944", "1945", "1946", "1939"], ans: 1, diff: "easy", exp: "Válka v Evropě skončila kapitulací Německa 8. května 1945." },
+
+                { q: "Kdo objevil Ameriku v roce 1492?", options: ["Vasco da Gama", "Fernão de Magalhães", "Kryštof Kolumbus", "James Cook"], ans: 2, diff: "easy", exp: "Kryštof Kolumbus přistál u břehů Ameriky (na Bahamách) 12. října 1492." },
+
+                { q: "Jak se jmenoval slavný dokument z roku 1212, který potvrdil dědičný královský titul českých panovníků?", options: ["Zlatá bula sicilská", "Majestát Rudolfa II.", "Kutnohorský dekret", "Magna Charta"], ans: 0, diff: "medium", exp: "Zlatou bulu sicilskou vydal římský král Fridrich II. pro Přemysla Otakara I." },
+
+                { q: "Který český král padl v bitvě u Kresčaku v roce 1346?", options: ["Václav II.", "Jan Lucemburský", "Karel IV.", "Přemysl Otakar II."], ans: 1, diff: "medium", exp: "Slepý král Jan Lucemburský padl v bitvě u Kresčaku se slavnými slovy: 'Toho bohdá nebude, aby český král z boje utíkal.'" },
+
+                { q: "Která říše vybudovala slavné město Machu Picchu?", options: ["Aztékové", "Mayové", "Inkové", "Olmékové"], ans: 2, diff: "medium", exp: "Machu Picchu v peruánských Andách vybudovali Inkové v 15. století." },
+
+                { q: "V kterém roce proběhla Sametová revoluce v Československu?", options: ["1968", "1989", "1993", "1977"], ans: 1, diff: "easy", exp: "Sametová revoluce začala 17. listopadu 1989 a vedla k pádu komunistického režimu." }
+
+            ]
+
+        };
+
+        // ==========================================
+
+        // 3. GENERÁTOR MATEMATICKÝCH OTÁZEK
+
+        // ==========================================
+
+        function generateMathQuestion(diff) {
+
+            let a, b, op, ans, qText, expText;
+
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+            if (diff === 'easy') {
+
+                op = Math.random() < 0.5 ? '+' : '-';
+
+                a = rand(5, 45);
+
+                b = rand(3, 30);
+
+                if (op === '-' && b > a) [a, b] = [b, a];
+
+                ans = op === '+' ? a + b : a - b;
+
+                qText = `Kolik je ${a} ${op} ${b}?`;
+
+                expText = `Správný výpočet: ${a} ${op} ${b} = ${ans}.`;
+
+            } else if (diff === 'medium') {
+
+                const ops = ['+', '-', '×'];
+
+                op = ops[rand(0, 2)];
+
+                if (op === '×') {
+
+                    a = rand(3, 15);
+
+                    b = rand(3, 12);
+
+                    ans = a * b;
+
+                } else {
+
+                    a = rand(25, 150);
+
+                    b = rand(15, 99);
+
+                    if (op === '-' && b > a) [a, b] = [b, a];
+
+                    ans = op === '+' ? a + b : a - b;
+
+                }
+
+                qText = `Kolik je ${a} ${op} ${b}?`;
+
+                expText = `Správný výpočet: ${a} ${op} ${b} = ${ans}.`;
+
+            } else {
+
+                // Těžká: kombinace, dělení nebo mocniny
+
+                const type = rand(0, 2);
+
+                if (type === 0) {
+
+                    // Násobení větších čísel
+
+                    a = rand(12, 25);
+
+                    b = rand(6, 15);
+
+                    ans = a * b;
+
+                    qText = `Kolik je ${a} × ${b}?`;
+
+                    expText = `${a} × ${b} = ${ans}.`;
+
+                } else if (type === 1) {
+
+                    // Přesné dělení
+
+                    b = rand(4, 15);
+
+                    ans = rand(6, 20);
+
+                    a = b * ans;
+
+                    qText = `Kolik je ${a} : ${b}?`;
+
+                    expText = `Protože ${b} × ${ans} = ${a}, výsledek dělení je ${ans}.`;
+
+                } else {
+
+                    // Jednoduchý výraz se závorkou
+
+                    a = rand(3, 9);
+
+                    b = rand(4, 12);
+
+                    const c = rand(2, 5);
+
+                    ans = (a + b) * c;
+
+                    qText = `Kolik je (${a} + ${b}) × ${c}?`;
+
+                    expText = `Nejprve závorka: ${a} + ${b} = ${a + b}, poté ${a + b} × ${c} = ${ans}.`;
+
+                }
+
+            }
+
+            // Generování 3 chybných odpovědí blízko správného výsledku
+
+            const optionsSet = new Set([ans]);
+
+            while (optionsSet.size < 4) {
+
+                const offset = rand(-10, 10);
+
+                const fake = ans + offset;
+
+                if (fake !== ans && fake >= 0) {
+
+                    optionsSet.add(fake);
+
+                }
+
+            }
+
+            // Zamíchání možností
+
+            const options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+
+            const ansIndex = options.indexOf(ans);
+
+            return {
+
+                q: qText,
+
+                options: options.map(String),
+
+                ans: ansIndex,
+
+                exp: expText,
+
+                catLabel: '🧮 Matematika'
+
+            };
+
+        }
+
+        // ==========================================
+
+        // 4. STAV HRY A KONFIGURACE
+
+        // ==========================================
+
+        let selectedCategory = 'mix';
+
+        let selectedDifficulty = 'easy';
+
+        const TOTAL_QUESTIONS = 10;
+
+        const TIME_PER_QUESTION = 15; // v sekundách
+
+        let gameQuestions = [];
+
+        let currentIndex = 0;
+
+        let score = 0;
+
+        let lives = 3;
+
+        let streak = 0;
+
+        let maxStreak = 0;
+
+        let correctCount = 0;
+
+        let timerInterval = null;
+
+        let timeLeft = TIME_PER_QUESTION;
+
+        let isAnswered = false;
+
+        const CATEGORY_LABELS = {
+
+            math: '🧮 Matematika',
+
+            geo: '🌍 Zeměpis',
+
+            science: '🔬 Přírodověda',
+
+            history: '🏛️ Historie',
+
+            mix: '🎲 Mix'
+
+        };
+
+        // Načtení nejlepšího skóre při startu
+
+        window.onload = () => {
+
+            const savedHigh = localStorage.getItem('vedomostni_vyzva_highscore') || 0;
+
+            document.getElementById('menuHighScore').textContent = savedHigh;
+
+        };
+
+        function selectCategory(cat) {
+
+            selectedCategory = cat;
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+
+                if (btn.dataset.cat === cat) {
+
+                    btn.className = 'cat-btn p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all cursor-pointer';
+
+                } else {
+
+                    btn.className = 'cat-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 font-semibold text-sm flex flex-col items-center gap-1.5 transition-all cursor-pointer';
+
+                }
+
+            });
+
+        }
+
+        function selectDifficulty(diff) {
+
+            selectedDifficulty = diff;
+
+            const activeStyles = {
+
+                easy: 'border-emerald-500 bg-emerald-50 text-emerald-700',
+
+                medium: 'border-amber-500 bg-amber-50 text-amber-700',
+
+                hard: 'border-rose-500 bg-rose-50 text-rose-700'
+
+            };
+
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+
+                if (btn.dataset.diff === diff) {
+
+                    btn.className = `diff-btn py-3 px-2 rounded-2xl border-2 font-bold text-sm transition-all cursor-pointer ${activeStyles[diff]}`;
+
+                } else {
+
+                    btn.className = 'diff-btn py-3 px-2 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-slate-700 font-bold text-sm transition-all cursor-pointer';
+
+                }
+
+            });
+
+        }
+
+        // ==========================================
+
+        // 5. HERNÍ LOGIKA
+
+        // ==========================================
+
+        function prepareQuestions() {
+
+            gameQuestions = [];
+
+            if (selectedCategory === 'math') {
+
+                for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+
+                    gameQuestions.push(generateMathQuestion(selectedDifficulty));
+
+                }
+
+            } else if (selectedCategory === 'mix') {
+
+                // Mix ze všech kategorií
+
+                const allStatic = [
+
+                    ...QUESTION_BANK.geo.map(q => ({ ...q, catLabel: CATEGORY_LABELS.geo })),
+
+                    ...QUESTION_BANK.science.map(q => ({ ...q, catLabel: CATEGORY_LABELS.science })),
+
+                    ...QUESTION_BANK.history.map(q => ({ ...q, catLabel: CATEGORY_LABELS.history }))
+
+                ].sort(() => Math.random() - 0.5);
+
+                // Přidáme 3 matematické a 7 vědomostních
+
+                for (let i = 0; i < 3; i++) {
+
+                    gameQuestions.push(generateMathQuestion(selectedDifficulty));
+
+                }
+
+                for (let i = 0; i < 7; i++) {
+
+                    gameQuestions.push(allStatic[i]);
+
+                }
+
+                gameQuestions.sort(() => Math.random() - 0.5);
+
+            } else {
+
+                // Konkrétní vědomostní kategorie
+
+                const pool = [...QUESTION_BANK[selectedCategory]]
+
+                    .map(q => ({ ...q, catLabel: CATEGORY_LABELS[selectedCategory] }))
+
+                    .sort(() => Math.random() - 0.5);
+
+                // Pokud by bylo v bance méně než 10 otázek, doplníme z ní znovu
+
+                while (gameQuestions.length < TOTAL_QUESTIONS) {
+
+                    gameQuestions.push(pool[gameQuestions.length % pool.length]);
+
+                }
+
+            }
+
+        }
+
+        function startGame() {
+
+            initAudio();
+
+            prepareQuestions();
+
+            currentIndex = 0;
+
+            score = 0;
+
+            lives = 3;
+
+            streak = 0;
+
+            maxStreak = 0;
+
+            correctCount = 0;
+
+            document.getElementById('startScreen').classList.add('hidden');
+
+            document.getElementById('endScreen').classList.add('hidden');
+
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            updateHUD();
+
+            loadQuestion();
+
+        }
+
+        function showMenu() {
+
+            clearInterval(timerInterval);
+
+            document.getElementById('gameScreen').classList.add('hidden');
+
+            document.getElementById('endScreen').classList.add('hidden');
+
+            document.getElementById('startScreen').classList.remove('hidden');
+
+            const savedHigh = localStorage.getItem('vedomostni_vyzva_highscore') || 0;
+
+            document.getElementById('menuHighScore').textContent = savedHigh;
+
+        }
+
+        function updateHUD() {
+
+            // Životy
+
+            const livesEl = document.getElementById('livesContainer');
+
+            livesEl.innerHTML = '';
+
+            for (let i = 0; i < 3; i++) {
+
+                const span = document.createElement('span');
+
+                span.textContent = i < lives ? '❤️' : '🤍';
+
+                livesEl.appendChild(span);
+
+            }
+
+            // Skóre a série
+
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const streakBadge = document.getElementById('streakBadge');
+
+            if (streak >= 2) {
+
+                streakBadge.classList.remove('hidden');
+
+                streakBadge.classList.add('inline-flex');
+
+                document.getElementById('streakCount').textContent = streak;
+
+            } else {
+
+                streakBadge.classList.add('hidden');
+
+                streakBadge.classList.remove('inline-flex');
+
+            }
+
+            // Postup
+
+            document.getElementById('currentQNum').textContent = currentIndex + 1;
+
+            document.getElementById('totalQNum').textContent = TOTAL_QUESTIONS;
+
+            const pct = ((currentIndex + 1) / TOTAL_QUESTIONS) * 100;
+
+            document.getElementById('progressBar').style.width = `${pct}%`;
+
+        }
+
+        function loadQuestion() {
+
+            isAnswered = false;
+
+            const qObj = gameQuestions[currentIndex];
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            document.getElementById('categoryBadge').textContent = qObj.catLabel;
+
+            document.getElementById('questionText').textContent = qObj.q;
+
+            const container = document.getElementById('optionsContainer');
+
+            container.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qObj.options.forEach((opt, idx) => {
+
+                const btn = document.createElement('button');
+
+                btn.type = 'button';
+
+                btn.onclick = () => handleAnswer(idx);
+
+                btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 font-semibold text-slate-700 flex items-center gap-3 cursor-pointer shadow-sm';
+
+                btn.innerHTML = `
+<span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">${letters[idx]}</span>
+<span class="flex-1">${opt}</span>
+
+                `;
+
+                container.appendChild(btn);
+
+            });
+
+            startTimer();
+
+        }
+
+        function startTimer() {
+
+            clearInterval(timerInterval);
+
+            timeLeft = TIME_PER_QUESTION;
+
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+
+                timeLeft -= 0.1;
+
+                if (timeLeft <= 0) {
+
+                    timeLeft = 0;
+
+                    clearInterval(timerInterval);
+
+                    handleTimeout();
+
+                }
+
+                updateTimerUI();
+
+            }, 100);
+
+        }
+
+        function updateTimerUI() {
+
+            const secs = Math.ceil(timeLeft);
+
+            document.getElementById('timerText').textContent = `${secs} s`;
+
+            const pct = (timeLeft / TIME_PER_QUESTION) * 100;
+
+            const bar = document.getElementById('timerBar');
+
+            bar.style.width = `${pct}%`;
+
+            if (pct > 50) {
+
+                bar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-100';
+
+                document.getElementById('timerText').className = 'text-emerald-600 font-bold';
+
+            } else if (pct > 25) {
+
+                bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-100';
+
+                document.getElementById('timerText').className = 'text-amber-600 font-bold';
+
+            } else {
+
+                bar.className = 'h-full bg-rose-500 rounded-full transition-all duration-100';
+
+                document.getElementById('timerText').className = 'text-rose-600 font-bold';
+
+            }
+
+        }
+
+        function handleTimeout() {
+
+            if (isAnswered) return;
+
+            isAnswered = true;
+
+            playSound('wrong');
+
+            lives--;
+
+            streak = 0;
+
+            showFeedback(false, -1, "Čas vypršel!");
+
+        }
+
+        function handleAnswer(selectedIndex) {
+
+            if (isAnswered) return;
+
+            isAnswered = true;
+
+            clearInterval(timerInterval);
+
+            const qObj = gameQuestions[currentIndex];
+
+            const isCorrect = selectedIndex === qObj.ans;
+
+            if (isCorrect) {
+
+                playSound('correct');
+
+                correctCount++;
+
+                streak++;
+
+                if (streak > maxStreak) maxStreak = streak;
+
+                // Bodování: základ 100 + bonus za rychlost + bonus za sérii
+
+                const timeBonus = Math.round(timeLeft * 5);
+
+                const streakBonus = (streak - 1) * 20;
+
+                score += 100 + timeBonus + streakBonus;
+
+                showFeedback(true, selectedIndex, "Správně! 🎉");
+
+            } else {
+
+                playSound('wrong');
+
+                lives--;
+
+                streak = 0;
+
+                showFeedback(false, selectedIndex, "Špatná odpověď");
+
+            }
+
+        }
+
+        function showFeedback(isCorrect, selectedIndex, titleText) {
+
+            const qObj = gameQuestions[currentIndex];
+
+            const buttons = document.getElementById('optionsContainer').children;
+
+            // Zvýraznění tlačítek
+
+            for (let i = 0; i < buttons.length; i++) {
+
+                buttons[i].disabled = true;
+
+                buttons[i].classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/50');
+
+                if (i === qObj.ans) {
+
+                    buttons[i].className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold flex items-center gap-3 shadow-sm';
+
+                } else if (i === selectedIndex && !isCorrect) {
+
+                    buttons[i].className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold flex items-center gap-3 animate-shake';
+
+                } else {
+
+                    buttons[i].className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 font-semibold flex items-center gap-3 opacity-60';
+
+                }
+
+            }
+
+            updateHUD();
+
+            // Zobrazení boxu s vysvětlením
+
+            const fbBox = document.getElementById('feedbackBox');
+
+            fbBox.classList.remove('hidden');
+
+            if (isCorrect) {
+
+                fbBox.className = 'rounded-2xl p-4 mb-2 border border-emerald-200 bg-emerald-50 text-emerald-900 animate-pop';
+
+                document.getElementById('feedbackIcon').textContent = '✅';
+
+            } else {
+
+                fbBox.className = 'rounded-2xl p-4 mb-2 border border-rose-200 bg-rose-50 text-rose-900 animate-pop';
+
+                document.getElementById('feedbackIcon').textContent = '❌';
+
+            }
+
+            document.getElementById('feedbackTitle').textContent = titleText;
+
+            document.getElementById('feedbackExplanation').textContent = qObj.exp;
+
+            const nextBtn = document.getElementById('nextQuestionBtn');
+
+            if (lives <= 0) {
+
+                nextBtn.textContent = 'Zobrazit výsledky (Došly životy) →';
+
+            } else if (currentIndex + 1 >= TOTAL_QUESTIONS) {
+
+                nextBtn.textContent = 'Dokončit hru a zobrazit skóre →';
+
+            } else {
+
+                nextBtn.textContent = 'Další otázka →';
+
+            }
+
+        }
+
+        function nextQuestion() {
+
+            if (lives <= 0 || currentIndex + 1 >= TOTAL_QUESTIONS) {
+
+                endGame();
+
+            } else {
+
+                currentIndex++;
+
+                updateHUD();
+
+                loadQuestion();
+
+            }
+
+        }
+
+        function endGame() {
+
+            clearInterval(timerInterval);
+
+            document.getElementById('gameScreen').classList.add('hidden');
+
+            document.getElementById('endScreen').classList.remove('hidden');
+
+            const accuracy = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+
+            document.getElementById('finalScore').textContent = score;
+
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+
+            document.getElementById('finalStreak').textContent = `${maxStreak}x`;
+
+            // Hodnocení
+
+            const emojiEl = document.getElementById('endEmoji');
+
+            const titleEl = document.getElementById('endTitle');
+
+            const subEl = document.getElementById('endSubtitle');
+
+            if (lives <= 0) {
+
+                emojiEl.textContent = '💔';
+
+                titleEl.textContent = 'Došly ti životy!';
+
+                subEl.textContent = 'Nevadí, příště to určitě vyjde lépe.';
+
+            } else if (accuracy >= 90) {
+
+                playSound('win');
+
+                emojiEl.textContent = '🏆';
+
+                titleEl.textContent = 'Absolutní génius!';
+
+                subEl.textContent = 'Tvé znalosti jsou obdivuhodné.';
+
+            } else if (accuracy >= 70) {
+
+                playSound('win');
+
+                emojiEl.textContent = '🌟';
+
+                titleEl.textContent = 'Skvělý výkon!';
+
+                subEl.textContent = 'Velmi pěkný výsledek, jen tak dál.';
+
+            } else {
+
+                emojiEl.textContent = '👍';
+
+                titleEl.textContent = 'Dobrý pokus!';
+
+                subEl.textContent = 'Procvič si další kolo a překonej své skóre.';
+
+            }
+
+            // Uložení rekordu
+
+            const prevHigh = parseInt(localStorage.getItem('vedomostni_vyzva_highscore') || '0', 10);
+
+            const recordBadge = document.getElementById('newRecordBadge');
+
+            if (score > prevHigh) {
+
+                localStorage.setItem('vedomostni_vyzva_highscore', score);
+
+                recordBadge.classList.remove('hidden');
+
+                recordBadge.classList.add('inline-flex');
+
+            } else {
+
+                recordBadge.classList.add('hidden');
+
+                recordBadge.classList.remove('inline-flex');
+
+            }
+
+        }
+</script>
+</body>
+</html>
+ 
